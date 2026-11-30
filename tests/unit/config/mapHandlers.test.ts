@@ -720,6 +720,43 @@ describe('MapHandler - Complete Coverage Tests', () => {
       expect(() => mapHandler.processDrawingFromMapEvent(evt, propertyInfo)).toThrow('invalid type')
     })
 
+    it('should drop memorialKey when a confirmed geometry is added to the map', async () => {
+      const evt = {
+        type: 'created',
+        layer: {
+          options: { memorialKey: 'memorial', layerCode: 'OLD' },
+          toGeoJSON: vi.fn(() => ({
+            type: 'Feature',
+            geometry: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [0, 0],
+                  [1, 0],
+                  [1, 1],
+                  [0, 1],
+                  [0, 0],
+                ],
+              ],
+            },
+          })),
+        },
+      }
+      const propertyInfo = {
+        layerCode: 'RURAL_PROPERTY',
+        rules: { maxInstances: 1, geometryType: 'Polygon', style: { color: '#FFFF00' } },
+      }
+      const turf = await import('@turf/turf')
+      turf.area = vi.fn().mockReturnValue(1000)
+
+      const result = mapHandler.processDrawingFromMapEvent(evt, propertyInfo)
+
+      expect(result).toBeDefined()
+      const addedLayer = mockDrawItemsGroup.addLayer.mock.calls.at(-1)[0]
+      expect(addedLayer.options.memorialKey).toBeUndefined()
+      expect(addedLayer.options.layerCode).toBe('RURAL_PROPERTY')
+    })
+
     it('should process drawing from state', async () => {
       const data = {
         geoJson: {
