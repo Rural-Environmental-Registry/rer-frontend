@@ -411,6 +411,8 @@ export default class MapHandler {
     const layerJson = this.getJsonFeatures(layer)
     const { type } = layerJson.geometry
     const layerOptions = { ...layer.options }
+    // memorialKey vale só para o rascunho do painel de coordenadas.
+    delete layerOptions.memorialKey
     const geometryType = layerOptions.rules?.geometryType as string | undefined
 
     if (!geometryType) {
