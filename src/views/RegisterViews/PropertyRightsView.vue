@@ -367,8 +367,18 @@ const handleConfirm = async () => {
       isSavingDataModalOpen.value = false
       isWarningModalOpen.value = true
     }
-  } catch {
-    warningText.value = warningOptions.connectionError
+  } catch (error: any) {
+    const responseData = error?.response?.data
+    if (responseData && typeof responseData === 'object') {
+      const messages = Object.values(responseData)
+        .filter((message) => typeof message === 'string' && message.trim() !== '')
+        .join('\n')
+      warningText.value = messages || warningOptions.serverError
+    } else if (error?.response) {
+      warningText.value = warningOptions.serverError
+    } else {
+      warningText.value = warningOptions.connectionError
+    }
     isSavingDataModalOpen.value = false
     isConfirmModalOpen.value = false
     isWarningModalOpen.value = true

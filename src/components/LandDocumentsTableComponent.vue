@@ -9,6 +9,7 @@ import { ref } from 'vue'
 const { $gettext } = useGettext()
 
 import { useRouter } from 'vue-router'
+import { normalizeOptionalText } from '@/utils/optionalField'
 
 const router = useRouter()
 
@@ -46,14 +47,15 @@ defineExpose({
 })
 
 const cityState = (el: any) => {
-  const city = el?.cityOfTheNotaryOffice
-    ? el.cityOfTheNotaryOffice
+  const cityValue = normalizeOptionalText(el?.cityOfTheNotaryOffice)
+  const city = cityValue
+    ? cityValue
         .split('_')
         .map((word) => (word ? word[0].toUpperCase() + word.substring(1) : ''))
         .join(' ')
     : ''
 
-  const state = el?.stateOfTheNotaryOffice || ''
+  const state = normalizeOptionalText(el?.stateOfTheNotaryOffice)
 
   return [city, state].filter(Boolean).join('-')
 }
@@ -88,7 +90,7 @@ const cityState = (el: any) => {
             el.documentType ? translateDocumentType(String(el.documentType), $gettext) : ''
           }}
         </td>
-        <td>{{ el.titleDeedLandDocument }}</td>
+        <td>{{ normalizeOptionalText(el.titleDeedLandDocument) }}</td>
         <td>{{ el.registeredPropertyName }}</td>
         <td>{{ cityState(el) }}</td>
         <td>{{ el.area + ' ha' }}</td>

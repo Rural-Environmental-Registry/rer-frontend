@@ -104,4 +104,63 @@ describe('adaptFormDataToPayload', () => {
     expect(payload.mainArea).toBeUndefined()
     expect(payload.subAreas).toBeUndefined()
   })
+
+  it('should send empty or "null" optional dates and document fields as null', () => {
+    const formData: any = {
+      ruralProperties: { mailingAddress: {} },
+      landHoldersInformation: {
+        landHoldersData: [
+          {
+            id: '123',
+            name: 'Owner',
+            mothersName: 'Mom',
+            dateOfBirth: '',
+            legalPersonality: 'natural_person',
+          },
+        ],
+      },
+      registrarDetails: {
+        id: '456',
+        name: 'Registrar',
+        mothersName: 'Mom',
+        dateOfBirth: 'null',
+        representative: {
+          id: '789',
+          name: 'Rep',
+          mothersName: 'Mom',
+          dateOfBirth: '',
+        },
+      },
+      propertyRights: {
+        propertyRightsData: [
+          {
+            registeredPropertyName: 'Farm',
+            area: '100',
+            documentType: '',
+            propertyLandholding: 'property',
+            titleDeedLandDocument: 'null',
+            documentDate: '',
+            book: '',
+            page: 'Null',
+            stateOfTheNotaryOffice: '',
+            cityOfTheNotaryOffice: 'null',
+            propertyCertification: '',
+            nationalRuralPropertyRegistrationNumber: '',
+          },
+        ],
+      },
+      mapData: {},
+    }
+
+    const payload = adaptFormDataToPayload(formData)
+
+    expect(payload.owners[0].dateOfBirth).toBeNull()
+    expect(payload.registrar.dateOfBirth).toBeNull()
+    expect(payload.representative.dateOfBirth).toBeNull()
+    expect(payload.documents[0].attributes.find((a: any) => a.name === 'documentDate').value).toBeNull()
+    expect(payload.documents[0].attributes.find((a: any) => a.name === 'deed').value).toBeNull()
+    expect(
+      payload.documents[0].attributes.find((a: any) => a.name === 'state_of_notary_office').value,
+    ).toBeNull()
+  })
 })

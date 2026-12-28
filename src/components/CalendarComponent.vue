@@ -7,6 +7,7 @@ const { $gettext } = useGettext()
 
 import { faCalendarAlt } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { normalizeOptionalText } from '@/utils/optionalField'
 
 interface Props {
   label?: string
@@ -109,9 +110,7 @@ onMounted(() => {
       validateAndEmitDate(inputRef.value!.value)
     })
 
-    if (props.modelValue) {
-      inputRef.value.value = props.modelValue
-    }
+    inputRef.value.value = normalizeOptionalText(props.modelValue)
   }
 })
 
@@ -122,8 +121,14 @@ onUnmounted(() => {
 })
 
 watch(() => props.modelValue, (newVal) => {
-  if (inputRef.value && newVal) {
-    inputRef.value.value = newVal
+  if (!inputRef.value) {
+    return
+  }
+
+  const displayValue = normalizeOptionalText(newVal)
+  inputRef.value.value = displayValue
+  if (!displayValue) {
+    flatpickrInstance.value?.clear()
   }
 })
 

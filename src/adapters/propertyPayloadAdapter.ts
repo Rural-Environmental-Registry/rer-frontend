@@ -1,4 +1,5 @@
 import type { FormData } from '@/context/FormContext.vue'
+import { optionalTextToNull } from '@/utils/optionalField'
 
 type PayloadAttribute = {
   name: string
@@ -72,7 +73,7 @@ function adaptDocumentsForPayload(documents: any): DocumentForPayload[] {
     documentType: doc.documentType === '' ? null : doc.documentType.toUpperCase(),
     attributes: Object.entries(documentAttributesMapping).map(([key, name]) => ({
       name,
-      value: doc[key] === '' ? null : (doc[key] ?? null),
+      value: optionalTextToNull(doc[key]),
     })),
   }))
 }
@@ -107,21 +108,21 @@ export function adaptFormDataToPayload(formData: FormData) {
       identifier: sanitizeIdentifier(holder.id),
       name: holder.name,
       mothersName: holder.mothersName,
-      dateOfBirth: holder.dateOfBirth,
+      dateOfBirth: optionalTextToNull(holder.dateOfBirth),
       attributes: [{ name: 'landholderType', value: holder.legalPersonality }],
     })),
     registrar: {
       identifier: sanitizeIdentifier(registrarDetails.id),
       name: registrarDetails.name,
       mothersName: registrarDetails.mothersName,
-      dateOfBirth: registrarDetails.dateOfBirth,
+      dateOfBirth: optionalTextToNull(registrarDetails.dateOfBirth),
     },
     representative: registrarDetails.representative
       ? {
           identifier: sanitizeIdentifier(registrarDetails.representative.id),
           name: registrarDetails.representative.name,
           mothersName: registrarDetails.representative.mothersName,
-          dateOfBirth: registrarDetails.representative.dateOfBirth,
+          dateOfBirth: optionalTextToNull(registrarDetails.representative.dateOfBirth),
         }
       : undefined,
     documents,

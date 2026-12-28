@@ -9,7 +9,7 @@ import WholeWidthCardComponent from '@/components/WholeWidthCardComponent.vue'
 import { type LandHoldersData } from '@/context/LandHoldersInformation'
 import { useFormContext } from '@/context/useFormContext'
 import { useValidatorContext } from '@/context/validators/useValidatorContext'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 const { $gettext } = useGettext()
 
@@ -45,8 +45,10 @@ const initialLandHoldersData: LandHoldersData = {
   mothersName: '',
 }
 
-onMounted(() => {
+onMounted(async () => {
   Object.assign(newLandHoldersInformation.value, initialLandHoldersData)
+  await nextTick()
+  validation.value.landHoldersInformation.$reset()
 })
 
 const handleEditOwnerHolder = (data: LandHoldersData, index: number) => {

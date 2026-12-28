@@ -87,4 +87,58 @@ describe('adaptApiDataToFormData', () => {
     expect(result.ruralProperties.mailingAddress.recipientName).toBe('')
     expect(result.propertyRights.propertyRightsData).toEqual([])
   })
+
+  it('should load null or "null" optional dates and document fields as empty strings', () => {
+    const apiData = {
+      registrar: {
+        identifier: '1',
+        dateOfBirth: null,
+        name: 'John',
+        mothersName: 'Jane',
+      },
+      representative: {
+        identifier: '2',
+        dateOfBirth: 'null',
+        name: 'Rep',
+        mothersName: 'RepMom',
+      },
+      owners: [
+        {
+          identifier: '3',
+          dateOfBirth: 'Null',
+          name: 'Owner',
+          mothersName: 'OwnerMom',
+          attributes: [{ name: 'landholderType', value: 'natural_person' }],
+        },
+      ],
+      documents: [
+        {
+          attributes: [
+            { name: 'holdingType', value: 'property' },
+            { name: 'deed', value: 'null' },
+            { name: 'documentDate', value: null },
+            { name: 'book', value: 'null' },
+            { name: 'page', value: null },
+            { name: 'state_of_notary_office', value: 'null' },
+            { name: 'city_of_notary_office', value: 'Null' },
+            { name: 'property_certification', value: null },
+            { name: 'national_rural_land_registration_number', value: 'null' },
+          ],
+          registeredPropertyName: 'Farm',
+          area: 100,
+          documentType: 'DEED',
+        },
+      ],
+    }
+
+    const result = adaptApiDataToFormData(apiData)
+
+    expect(result.registrarDetails.dateOfBirth).toBe('')
+    expect(result.registrarDetails.representative?.dateOfBirth).toBe('')
+    expect(result.landHoldersInformation.landHoldersData[0].dateOfBirth).toBe('')
+    expect(result.propertyRights.propertyRightsData[0].documentDate).toBe('')
+    expect(result.propertyRights.propertyRightsData[0].titleDeedLandDocument).toBe('')
+    expect(result.propertyRights.propertyRightsData[0].stateOfTheNotaryOffice).toBe('')
+    expect(result.propertyRights.propertyRightsData[0].cityOfTheNotaryOffice).toBe('')
+  })
 })
