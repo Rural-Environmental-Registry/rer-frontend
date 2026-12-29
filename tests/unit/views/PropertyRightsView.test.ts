@@ -76,8 +76,18 @@ describe('PropertyRightsView - handleConfirm Logic', () => {
           isSavingDataModalOpen.value = false
           isWarningModalOpen.value = true
         }
-      } catch {
-        warningText.value = warningOptions.connectionError
+      } catch (error: any) {
+        const responseData = error?.response?.data
+        if (responseData && typeof responseData === 'object') {
+          const messages = Object.values(responseData)
+            .filter((message) => typeof message === 'string' && message.trim() !== '')
+            .join('\n')
+          warningText.value = messages || warningOptions.serverError
+        } else if (error?.response) {
+          warningText.value = warningOptions.serverError
+        } else {
+          warningText.value = warningOptions.connectionError
+        }
         isSavingDataModalOpen.value = false
         isConfirmModalOpen.value = false
         isWarningModalOpen.value = true
@@ -160,6 +170,25 @@ describe('PropertyRightsView - handleConfirm Logic', () => {
       expect(isWarningModalOpen.value).toBe(true)
       expect(isConfirmModalOpen.value).toBe(false)
       expect(warningText.value).toBe(warningOptions.connectionError)
+    })
+
+    it('should show API validation messages instead of the generic connection error', async () => {
+      mockAxios.post.mockRejectedValue({
+        response: {
+          status: 400,
+          data: {
+            'documents[0].attributes':
+              "The attribute 'documentDate' must be a date on the format yyyy-MM-dd.",
+          },
+        },
+      })
+
+      await handleConfirm()
+
+      expect(warningText.value).toBe(
+        "The attribute 'documentDate' must be a date on the format yyyy-MM-dd.",
+      )
+      expect(warningText.value).not.toBe(warningOptions.connectionError)
     })
 
     it('should handle different types of network errors', async () => {

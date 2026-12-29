@@ -1,4 +1,9 @@
 import type { FormData } from '@/context/FormContext.vue'
+import { normalizeOptionalText } from '@/utils/optionalField'
+
+function attributeValue(attributes: any[] | undefined, name: string): string {
+  return normalizeOptionalText(attributes?.find((a: any) => a.name === name)?.value)
+}
 
 export function adaptApiDataToFormData(apiData: any): FormData {
   return {
@@ -6,13 +11,13 @@ export function adaptApiDataToFormData(apiData: any): FormData {
 
     registrarDetails: {
       id: apiData.registrar?.identifier || '',
-      dateOfBirth: apiData.registrar?.dateOfBirth || '',
+      dateOfBirth: normalizeOptionalText(apiData.registrar?.dateOfBirth),
       name: apiData.registrar?.name || '',
       mothersName: apiData.registrar?.mothersName || '',
       representative: apiData.representative
         ? {
             id: apiData.representative.identifier || '',
-            dateOfBirth: apiData.representative.dateOfBirth || '',
+            dateOfBirth: normalizeOptionalText(apiData.representative.dateOfBirth),
             name: apiData.representative.name || '',
             mothersName: apiData.representative.mothersName || '',
           }
@@ -23,11 +28,10 @@ export function adaptApiDataToFormData(apiData: any): FormData {
       landHoldersData:
         apiData.owners?.map((o: any) => ({
           id: o.identifier || '',
-          dateOfBirth: o.dateOfBirth || '',
+          dateOfBirth: normalizeOptionalText(o.dateOfBirth),
           name: o.name || '',
           mothersName: o.mothersName || '',
-          legalPersonality:
-            o.attributes?.find((attr: any) => attr.name === 'landholderType')?.value || '',
+          legalPersonality: attributeValue(o.attributes, 'landholderType'),
         })) || [],
     },
 
@@ -37,31 +41,24 @@ export function adaptApiDataToFormData(apiData: any): FormData {
       city: apiData.municipality || '',
       zipCode: apiData.zipcode || '',
       locationZonenv: (String(apiData.locationZone || 'rural').toLowerCase() as 'rural') || 'urban',
-      propertyAccessDescription:
-        apiData.attributes?.find((a: any) => a.name === 'property_access_description')?.value || '',
+      propertyAccessDescription: attributeValue(
+        apiData.attributes,
+        'property_access_description',
+      ),
       mailingAddress: {
-        recipientName:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_recipient_name')
-            ?.value || '',
-        addressStreet:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_street')?.value || '',
-        number:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_number')?.value || '',
-        additionalInformation:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_additional_info')
-            ?.value || '',
-        neighborhood:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_neighborhood')?.value ||
-          '',
-        zipCode:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_zip_code')?.value || '',
-        state:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_state')?.value || '',
-        city: apiData.attributes?.find((a: any) => a.name === 'mailing_address_city')?.value || '',
-        email:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_email')?.value || '',
-        telephone:
-          apiData.attributes?.find((a: any) => a.name === 'mailing_address_telephone')?.value || '',
+        recipientName: attributeValue(apiData.attributes, 'mailing_address_recipient_name'),
+        addressStreet: attributeValue(apiData.attributes, 'mailing_address_street'),
+        number: attributeValue(apiData.attributes, 'mailing_address_number'),
+        additionalInformation: attributeValue(
+          apiData.attributes,
+          'mailing_address_additional_info',
+        ),
+        neighborhood: attributeValue(apiData.attributes, 'mailing_address_neighborhood'),
+        zipCode: attributeValue(apiData.attributes, 'mailing_address_zip_code'),
+        state: attributeValue(apiData.attributes, 'mailing_address_state'),
+        city: attributeValue(apiData.attributes, 'mailing_address_city'),
+        email: attributeValue(apiData.attributes, 'mailing_address_email'),
+        telephone: attributeValue(apiData.attributes, 'mailing_address_telephone'),
       },
     },
 
@@ -69,24 +66,21 @@ export function adaptApiDataToFormData(apiData: any): FormData {
       propertyRightsData:
         apiData.documents?.map((doc: any) => {
           return {
-            propertyLandholding:
-              doc.attributes?.find((a: any) => a.name === 'holdingType')?.value || '',
+            propertyLandholding: attributeValue(doc.attributes, 'holdingType'),
             registeredPropertyName: doc.registeredPropertyName || '',
             area: doc.area || 0,
             documentType: (doc.documentType || '').toLowerCase(),
-            titleDeedLandDocument: doc.attributes?.find((a: any) => a.name === 'deed')?.value || '',
-            documentDate: doc.attributes?.find((a: any) => a.name === 'documentDate')?.value || '',
-            book: doc.attributes?.find((a: any) => a.name === 'book')?.value || '',
-            page: doc.attributes?.find((a: any) => a.name === 'page')?.value || '',
-            stateOfTheNotaryOffice:
-              doc.attributes?.find((a: any) => a.name === 'state_of_notary_office')?.value || '',
-            cityOfTheNotaryOffice:
-              doc.attributes?.find((a: any) => a.name === 'city_of_notary_office')?.value || '',
-            propertyCertification:
-              doc.attributes?.find((a: any) => a.name === 'property_certification')?.value || '',
-            nationalRuralPropertyRegistrationNumber:
-              doc.attributes?.find((a: any) => a.name === 'national_rural_land_registration_number')
-                ?.value || '',
+            titleDeedLandDocument: attributeValue(doc.attributes, 'deed'),
+            documentDate: attributeValue(doc.attributes, 'documentDate'),
+            book: attributeValue(doc.attributes, 'book'),
+            page: attributeValue(doc.attributes, 'page'),
+            stateOfTheNotaryOffice: attributeValue(doc.attributes, 'state_of_notary_office'),
+            cityOfTheNotaryOffice: attributeValue(doc.attributes, 'city_of_notary_office'),
+            propertyCertification: attributeValue(doc.attributes, 'property_certification'),
+            nationalRuralPropertyRegistrationNumber: attributeValue(
+              doc.attributes,
+              'national_rural_land_registration_number',
+            ),
           }
         }) || [],
     },

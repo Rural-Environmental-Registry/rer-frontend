@@ -86,6 +86,29 @@ describe('LandDocumentsTableComponent', () => {
     expect(wrapper.emitted().removePropertyInformation[0]).toEqual([1]) // Second item index is 1
   })
 
+  it('does not display null or Null-null for empty optional fields', async () => {
+    await wrapper.setProps({
+      propertyRightsData: [
+        {
+          propertyLandholding: 'property',
+          titleDeedLandDocument: 'null',
+          cityOfTheNotaryOffice: 'null',
+          stateOfTheNotaryOffice: 'Null',
+          registeredPropertyName: 'Farm',
+          area: 10,
+        },
+      ],
+    })
+
+    expect(wrapper.text()).not.toContain('null')
+    expect(wrapper.text()).not.toContain('Null-null')
+    expect(wrapper.text()).not.toContain('Null-Null')
+    // @ts-expect-error - testing internal function directly
+    expect(wrapper.vm.cityState({ cityOfTheNotaryOffice: 'null', stateOfTheNotaryOffice: 'null' })).toBe(
+      '',
+    )
+  })
+
   it('shows empty state when no data', async () => {
     await wrapper.setProps({ propertyRightsData: [] })
     expect(wrapper.text()).toContain('There is no data to show.')

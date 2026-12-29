@@ -9,6 +9,7 @@ vi.mock('flatpickr', () => {
     default: vi.fn(() => ({
       open: vi.fn(),
       destroy: vi.fn(),
+      clear: vi.fn(),
     }))
   }
 })
@@ -254,15 +255,26 @@ describe('CalendarComponent', () => {
 
   describe('Edge Cases', () => {
     it('handles empty string modelValue', async () => {
+      await wrapper.setProps({ modelValue: '2023-10-01' })
+      await wrapper.vm.$nextTick()
       await wrapper.setProps({ modelValue: '' })
       await wrapper.vm.$nextTick()
-      expect(wrapper.find('input[type="text"]').exists()).toBe(true)
+      const input = wrapper.find('input[type="text"]')
+      expect(input.element.value).toBe('')
     })
 
     it('handles null modelValue', async () => {
       await wrapper.setProps({ modelValue: null })
       await wrapper.vm.$nextTick()
-      expect(wrapper.find('input[type="text"]').exists()).toBe(true)
+      const input = wrapper.find('input[type="text"]')
+      expect(input.element.value).toBe('')
+    })
+
+    it('does not display the text null as a date', async () => {
+      await wrapper.setProps({ modelValue: 'null' })
+      await wrapper.vm.$nextTick()
+      const input = wrapper.find('input[type="text"]')
+      expect(input.element.value).toBe('')
     })
 
     it('formats today date correctly', async () => {
